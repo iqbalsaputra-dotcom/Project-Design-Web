@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratorium Terpadu</title>
+  <meta name="description" content="Informasi layanan, daftar alat, jam buka, dan formulir peminjaman Laboratorium Terpadu.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#alat">Lewati ke daftar alat</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M10 3h8M12 3v8L5 23a2 2 0 0 0 1.8 3h14.4A2 2 0 0 0 23 23l-7-12V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8.5 19h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Laboratorium Terpadu</span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" class="nav" aria-label="Navigasi utama">
+      <a href="#layanan">Layanan</a>
+      <a href="#kategori">Kategori</a>
+      <a href="#alat">Alat</a>
+      <a href="#laboran">Laboran</a>
+      <a href="#pinjam">Pinjam</a>
+      <a href="#lapor">Lapor kerusakan</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="slides" id="slides">
+        <img class="slide is-active" src="img/lab-destilasi-kimia.jpg" alt="Peralatan destilasi kimia di meja laboratorium dengan latar tabel periodik">
+        <img class="slide" src="img/lab-meja-reagen.jpg" alt="Meja praktikum laboratorium dengan botol reagen dan labu kimia" aria-hidden="true">
+        <img class="slide" src="img/lab-ruang-observasi.jpg" alt="Ruang kontrol dan pengamatan laboratorium dengan monitor analisis" aria-hidden="true">
+        <img class="slide" src="img/lab-mikroskop-gelas.jpg" alt="Mikroskop dan peralatan gelas di meja laboratorium modern" aria-hidden="true">
+      </div>
+      <div class="hero-inner">
+      <div class="hero-text">
+        <h1>Tempat mencoba, mengukur, dan memastikan.</h1>
+        <p>Laboratorium Terpadu menyediakan ruang praktikum, alat ukur, dan pendampingan laboran untuk mahasiswa dan dosen. Cek alat yang tersedia, lihat jam buka, lalu ajukan peminjaman dari satu halaman.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#pinjam">Ajukan peminjaman</a>
+          <a class="btn btn-ghost" href="#alat">Lihat alat tersedia</a>
+        </div>
+      </div>
+
+      <aside class="board" aria-label="Status laboratorium hari ini">
+        <p class="board-label">Status sekarang</p>
+        <p class="board-status" id="status-text">Memeriksa…</p>
+        <p class="board-time" id="status-time"></p>
+        <dl class="board-stats">
+          <div><dt>Alat siap pakai</dt><dd id="stat-ready">0</dd></div>
+          <div><dt>Sedang dipinjam</dt><dd id="stat-out">0</dd></div>
+          <div><dt>Dalam perawatan</dt><dd id="stat-fix">0</dd></div>
+        </dl>
+      </aside>
+      </div>
+      <button type="button" class="slide-arrow prev" id="slide-prev" aria-label="Gambar sebelumnya">&#8249;</button>
+      <button type="button" class="slide-arrow next" id="slide-next" aria-label="Gambar berikutnya">&#8250;</button>
+      <div class="slide-controls">
+        <div class="slide-dots" id="slide-dots"></div>
+        <button type="button" class="slide-pause" id="slide-pause">Jeda</button>
+      </div>
+    </section>
+
+    <section id="layanan" class="section">
+      <h2>Layanan</h2>
+      <div class="services">
+        <article>
+          <h3>Praktikum terjadwal</h3>
+          <p>Ruang dan alat disiapkan sesuai modul mata kuliah. Laboran mendampingi sampai sesi selesai.</p>
+        </article>
+        <article>
+          <h3>Peminjaman alat</h3>
+          <p>Pinjam alat untuk tugas atau penelitian. Ajukan lewat formulir di bawah, lalu ambil di meja laboran.</p>
+        </article>
+        <article>
+          <h3>Kalibrasi dan perawatan</h3>
+          <p>Setiap alat diperiksa berkala. Alat yang sedang dirawat ditandai di daftar agar tidak terpinjam.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="kategori" class="section">
+      <h2>Kategori alat</h2>
+      <ul class="categories" id="categories"></ul>
+    </section>
+
+    <section id="alat" class="section">
+      <h2>Daftar alat</h2>
+      <div class="tools-controls">
+        <label class="search">
+          <span class="sr-only">Cari alat</span>
+          <input type="search" id="search" placeholder="Cari nama alat">
+        </label>
+        <label class="cat-select">
+          <span class="sr-only">Filter kategori</span>
+          <select id="cat-filter">
+            <option value="semua">Semua kategori</option>
+          </select>
+        </label>
+        <div class="filters" role="group" aria-label="Filter status">
+          <button class="chip is-active" data-filter="semua" aria-pressed="true">Semua</button>
+          <button class="chip" data-filter="tersedia" aria-pressed="false">Tersedia</button>
+          <button class="chip" data-filter="dipinjam" aria-pressed="false">Dipinjam</button>
+          <button class="chip" data-filter="perawatan" aria-pressed="false">Perawatan</button>
+        </div>
+      </div>
+      <p class="result-count" id="result-count" aria-live="polite"></p>
+      <ul class="tools" id="tools"></ul>
+      <p class="empty" id="empty" hidden>Tidak ada alat yang cocok. Ubah kata kunci atau pilih filter lain.</p>
+    </section>
+
+    <section id="jadwal" class="section">
+      <h2>Jam buka</h2>
+      <table class="schedule">
+        <caption class="sr-only">Jam buka laboratorium per hari</caption>
+        <thead><tr><th scope="col">Hari</th><th scope="col">Jam</th></tr></thead>
+        <tbody id="schedule-body"></tbody>
+      </table>
+    </section>
+
+    <section id="laboran" class="section">
+      <h2>Laboran</h2>
+      <ul class="staff" id="staff"></ul>
+    </section>
+
+    <section id="pinjam" class="section">
+      <h2>Ajukan peminjaman</h2>
+      <form id="form" class="form" novalidate>
+        <label>Nama lengkap
+          <input type="text" name="nama" autocomplete="name" required>
+          <span class="error" data-for="nama"></span>
+        </label>
+        <label>NIM atau NIP
+          <input type="text" name="id" inputmode="numeric" required>
+          <span class="error" data-for="id"></span>
+        </label>
+        <label>Alat yang dipinjam
+          <select name="alat" id="alat-select" required>
+            <option value="">Pilih alat</option>
+          </select>
+          <span class="error" data-for="alat"></span>
+        </label>
+        <label>Tanggal pengambilan
+          <input type="date" name="tanggal" required>
+          <span class="error" data-for="tanggal"></span>
+        </label>
+        <button class="btn btn-primary" type="submit">Kirim pengajuan</button>
+        <p class="form-result" id="form-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section id="lapor" class="section">
+      <h2>Laporan kerusakan</h2>
+      <form id="form-rusak" class="form" novalidate>
+        <label>Nama pelapor
+          <input type="text" name="nama" autocomplete="name" required>
+          <span class="error" data-for="nama"></span>
+        </label>
+        <label>Alat yang rusak
+          <select name="alat" id="rusak-alat" required>
+            <option value="">Pilih alat</option>
+          </select>
+          <span class="error" data-for="alat"></span>
+        </label>
+        <label>Tingkat kerusakan
+          <select name="tingkat" required>
+            <option value="">Pilih tingkat</option>
+            <option>Ringan, masih bisa dipakai</option>
+            <option>Sedang, perlu diperbaiki</option>
+            <option>Berat, tidak bisa dipakai</option>
+          </select>
+          <span class="error" data-for="tingkat"></span>
+        </label>
+        <label>Tanggal ditemukan
+          <input type="date" name="tanggal" required>
+          <span class="error" data-for="tanggal"></span>
+        </label>
+        <label class="full">Deskripsi kerusakan
+          <textarea name="deskripsi" rows="4" placeholder="Contoh: layar tidak menyala setelah dipakai praktikum." required></textarea>
+          <span class="error" data-for="deskripsi"></span>
+        </label>
+        <button class="btn btn-primary" type="submit">Kirim laporan</button>
+        <p class="form-result" id="rusak-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Laboratorium Terpadu. Gedung Sains lantai 2.</p>
+    <p>lab@contoh.ac.id</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
