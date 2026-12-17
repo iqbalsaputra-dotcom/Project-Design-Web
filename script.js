@@ -316,10 +316,30 @@ function renderCategories() {
   });
 }
 
-/* Scroll bawaan browser: lancar di Android dan Windows, bisa dihentikan pengguna */
-function smoothScrollTo(targetEl) {
-  targetEl.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+/* Scroll mulus buatan sendiri, agar sama di Windows dan Android
+   (tetap berjalan walau efek animasi Windows dimatikan) */
+let scrollFrame = 0;
+function smoothScrollTo(targetEl, duration = 900) {
+  cancelAnimationFrame(scrollFrame);
+  const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const startY = window.scrollY;
+  const maxY = document.documentElement.scrollHeight - window.innerHeight;
+  const targetY = Math.min(targetEl.getBoundingClientRect().top + startY - offset, maxY);
+  let startTime = null;
+
+  function step(now) {
+    if (startTime === null) startTime = now;
+    const p = Math.min((now - startTime) / duration, 1);
+    const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    // "instant" mencegah bentrok dengan scroll-behavior: smooth di CSS
+    window.scrollTo({ top: startY + (targetY - startY) * ease, behavior: "instant" });
+    if (p < 1) scrollFrame = requestAnimationFrame(step);
+  }
+  scrollFrame = requestAnimationFrame(step);
 }
+// Pengguna bisa mengambil alih dengan roda mouse atau sentuhan
+["wheel", "touchstart"].forEach((ev) =>
+  window.addEventListener(ev, () => cancelAnimationFrame(scrollFrame), { passive: true }));
 
 $("#categories").addEventListener("click", (e) => {
   const btn = e.target.closest(".category");
@@ -582,7 +602,7 @@ toolList.addEventListener("click", (e) => {
   result.textContent = "";
 
   // Meluncur pelan-pelan ke formulir peminjaman selama 1,1 detik (1100ms)
-  smoothScrollTo($("#pinjam"));
+  smoothScrollTo($("#pinjam"), 1100);
 
   // Fokuskan kursor dan nyalakan sorotan kolom setelah scroll hampir selesai
   setTimeout(() => {

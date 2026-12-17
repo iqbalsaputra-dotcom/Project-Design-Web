@@ -1738,3 +1738,55 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .categories li > .category:active { border-color: var(--accent); scale: .98; }
   .tools .tool:hover, .staff .person:hover, .services article:hover, .board:hover, .btn:hover { translate: none; scale: none; }
 }
+
+/* ---- Animasi Marquee Halus Saat Kursor Diarahkan ke Tombol Pinjam ---- */
+/* ---- Animasi Satu Kali Slide (Single-Pass) Saat Hover ---- */
+@keyframes pinjamSlideOut {
+  0% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(135%);
+    opacity: 0;
+  }
+}
+
+@keyframes pinjamSlideIn {
+  0% {
+    transform: translateX(-135%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+}
+
+.pinjam-btn span {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.pinjam-btn:not(:disabled)::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform: translateX(-135%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Bergerak satu kali lalu berhenti rapi di tengah (forwards) */
+.pinjam-btn:not(:disabled):is(:hover, :focus-visible) span {
+  animation: pinjamSlideOut 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pinjam-btn:not(:disabled):is(:hover, :focus-visible)::after {
+  animation: pinjamSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
