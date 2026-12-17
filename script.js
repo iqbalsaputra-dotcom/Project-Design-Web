@@ -30,11 +30,12 @@ const CATEGORIES = [
   { nama: "Elektronika", deskripsi: "Alat ukur dan perangkat rangkaian listrik." }
 ];
 
+// GANTI "wa" dengan nomor asli: diawali 62, tanpa +, spasi, atau 0 di depan
 const LABORAN = [
-  { nama: "Rina Wulandari", peran: "Kepala laboran", jadwal: "Senin sampai Jumat", hariPiket: [1, 2, 3, 4, 5] },
-  { nama: "Agus Prasetyo", peran: "Laboran Elektronika", jadwal: "Senin, Rabu, Jumat", hariPiket: [1, 3, 5] },
-  { nama: "Dewi Lestari", peran: "Laboran Kimia", jadwal: "Selasa, Kamis, Sabtu", hariPiket: [2, 4, 6] },
-  { nama: "Fajar Nugroho", peran: "Laboran Biologi", jadwal: "Senin, Selasa, Kamis", hariPiket: [1, 2, 4] }
+  { nama: "Rina Wulandari", peran: "Kepala laboran", jadwal: "Senin sampai Jumat", hariPiket: [1, 2, 3, 4, 5], wa: "628xxxxxxxxxx" },
+  { nama: "Agus Prasetyo", peran: "Laboran Elektronika", jadwal: "Senin, Rabu, Jumat", hariPiket: [1, 3, 5], wa: "628xxxxxxxxxx" },
+  { nama: "Dewi Lestari", peran: "Laboran Kimia", jadwal: "Selasa, Kamis, Sabtu", hariPiket: [2, 4, 6], wa: "628xxxxxxxxxx" },
+  { nama: "Fajar Nugroho", peran: "Laboran Biologi", jadwal: "Senin, Selasa, Kamis", hariPiket: [1, 2, 4], wa: "628xxxxxxxxxx" }
 ];
 
 const LABEL = { tersedia: "Tersedia", dipinjam: "Dipinjam", perawatan: "Perawatan" };
@@ -390,10 +391,56 @@ function renderStaff() {
         <p class="peran">${p.peran}</p>
         <p class="jadwal">Piket: ${p.jadwal}</p>
         ${onDuty ? `<span class="duty-tag">Bertugas hari ini</span>` : ""}
+        ${onDuty
+          ? `<a class="wa-btn" href="https://wa.me/${p.wa}?text=${encodeURIComponent(`Halo ${p.nama}, saya ingin bertanya soal Laboratorium Terpadu.`)}" target="_blank" rel="noopener">Chat WhatsApp</a>`
+          : `<button type="button" class="wa-btn" disabled>Tidak bertugas hari ini</button>`}
       </div>
     </li>`;
   }).join("");
 }
+
+/* ---------- Form pengembalian alat ---------- */
+const formKembali = $("#form-kembali");
+const kembaliResult = $("#kembali-result");
+formKembali.elements.tanggal.value = formKembali.elements.tanggal.defaultValue = hariIni();
+formKembali.elements.tanggal.max = hariIni();
+
+const RULES_KEMBALI = {
+  nama: RULES.nama,
+  id: RULES.id,
+  alat: (v) => (!v ? "Pilih alat yang dikembalikan." : ""),
+  tanggal: (v) => (!v ? "Pilih tanggal pengembalian." : v > hariIni() ? "Tanggal tidak boleh di masa depan." : ""),
+  kondisi: (v) => (!v ? "Pilih kondisi alat." : "")
+};
+
+function validateKembali(name) {
+  const field = formKembali.elements[name];
+  const msg = RULES_KEMBALI[name](field.value);
+  formKembali.querySelector(`.error[data-for="${name}"]`).textContent = msg;
+  field.setAttribute("aria-invalid", msg ? "true" : "false");
+  return !msg;
+}
+
+Object.keys(RULES_KEMBALI).forEach((name) => {
+  const field = formKembali.elements[name];
+  field.addEventListener("blur", () => validateKembali(name));
+  const cek = () => { if (field.getAttribute("aria-invalid") === "true") validateKembali(name); };
+  field.addEventListener("input", cek);
+  field.addEventListener("change", cek);
+});
+
+formKembali.addEventListener("submit", (e) => {
+  e.preventDefault();
+  kembaliResult.textContent = "";
+  if (!Object.keys(RULES_KEMBALI).map(validateKembali).every(Boolean)) {
+    formKembali.querySelector('[aria-invalid="true"]').focus();
+    return;
+  }
+  const { alat, kondisi } = formKembali.elements;
+  kembaliResult.textContent = `Pengembalian ${alat.value} tercatat. Serahkan alat ke meja laboran.` +
+    (kondisi.value === "Baik" ? "" : " Isi juga formulir Laporan kerusakan di bawah.");
+  formKembali.reset();
+});
 
 /* ---------- Form laporan kerusakan ---------- */
 const formRusak = $("#form-rusak");
@@ -401,13 +448,8 @@ const rusakResult = $("#rusak-result");
 formRusak.elements.tanggal.max = hariIni();
 
 function fillDamageSelect() {
-  const select = $("#rusak-alat");
-  TOOLS.forEach((t) => {
-    const opt = document.createElement("option");
-    opt.value = t.nama;
-    opt.textContent = t.nama;
-    select.appendChild(opt);
-  });
+  ["#rusak-alat", "#kembali-alat"].forEach((sel) =>
+    TOOLS.forEach((t) => $(sel).add(new Option(t.nama, t.nama))));
 }
 
 const RULES_RUSAK = {
@@ -738,8 +780,51 @@ followPointer(filterBox, ".chip",
   (el, x, y) => setVars(el, { "--tx": `${(x - .5) * 6}px`, "--ty": `${(y - .5) * 4}px` }),
   (el) => ["--tx", "--ty"].forEach((k) => el.style.removeProperty(k)));
 
+/* ---------- Latar gambar kategori ---------- */
+function setupCategoryBg() {
+  const section = $("#kategori");
+  const box = $("#categories");
+  const bg = document.createElement("div");
+  bg.className = "cat-bg";
+  bg.setAttribute("aria-hidden", "true");
+  const images = {};
+  CATEGORIES.forEach((c) => {
+    const img = new Image();
+    img.src = `img/kategori-${c.nama.toLowerCase()}.jpg`;
+    img.alt = "";
+    images[c.nama] = img;
+    bg.appendChild(img);
+  });
+  section.prepend(bg);
+
+  const show = (name) => {
+    Object.entries(images).forEach(([key, img]) => img.classList.toggle("is-active", key === name));
+    section.classList.toggle("has-bg", Boolean(name));
+  };
+
+  const cards = box.querySelectorAll(".category");
+  cards.forEach((card) => {
+    card.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(card.dataset.cat); });
+    card.addEventListener("focus", () => show(card.dataset.cat));
+  });
+  box.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") show(null); });
+  box.addEventListener("focusout", (e) => { if (!box.contains(e.relatedTarget)) show(null); });
+
+  // Layar sentuh: gambar mengikuti kartu yang sedang berada di tengah layar
+  if (matchMedia("(hover: none)").matches && "IntersectionObserver" in window) {
+    const visible = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((en) => visible[en.isIntersecting ? "add" : "delete"](en.target));
+      const last = Array.from(visible).pop();
+      show(last ? last.dataset.cat : null);
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    cards.forEach((card) => observer.observe(card));
+  }
+}
+
 /* ---------- Mulai ---------- */
 renderCategories();
+setupCategoryBg();
 renderTools();
 renderStats();
 renderSchedule();
@@ -751,4 +836,13 @@ showSlide(0);
 playSlides();
 revealOnScroll();
 countUp();
-setInterval(updateStatus, 60000);
+let hariTampil = new Date().getDay();
+setInterval(() => {
+  updateStatus();
+  // Lewat tengah malam: perbarui tombol chat dan jadwal
+  if (new Date().getDay() !== hariTampil) {
+    hariTampil = new Date().getDay();
+    renderStaff();
+    renderSchedule();
+  }
+}, 60000);

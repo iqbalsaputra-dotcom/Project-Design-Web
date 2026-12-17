@@ -29,6 +29,7 @@
       <a href="#alat">Alat</a>
       <a href="#laboran">Laboran</a>
       <a href="#pinjam">Pinjam</a>
+      <a href="#kembali">Kembalikan</a>
       <a href="#lapor">Lapor kerusakan</a>
     </nav>
   </header>
@@ -155,6 +156,44 @@
         </label>
         <button class="btn btn-primary" type="submit">Kirim pengajuan</button>
         <p class="form-result" id="form-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section id="kembali" class="section">
+      <h2>Pengembalian alat</h2>
+      <form id="form-kembali" class="form" novalidate>
+        <label>Nama peminjam
+          <input type="text" name="nama" autocomplete="name" required>
+          <span class="error" data-for="nama"></span>
+        </label>
+        <label>NIM atau NIP
+          <input type="text" name="id" inputmode="numeric" required>
+          <span class="error" data-for="id"></span>
+        </label>
+        <label>Alat yang dikembalikan
+          <select name="alat" id="kembali-alat" required>
+            <option value="">Pilih alat</option>
+          </select>
+          <span class="error" data-for="alat"></span>
+        </label>
+        <label>Tanggal pengembalian
+          <input type="date" name="tanggal" required>
+          <span class="error" data-for="tanggal"></span>
+        </label>
+        <label>Kondisi alat
+          <select name="kondisi" required>
+            <option value="">Pilih kondisi</option>
+            <option>Baik</option>
+            <option>Rusak</option>
+            <option>Ada bagian yang hilang</option>
+          </select>
+          <span class="error" data-for="kondisi"></span>
+        </label>
+        <label class="full">Catatan (opsional)
+          <textarea name="catatan" rows="3"></textarea>
+          <span class="error" data-for="catatan"></span>
+        </label>
+        <button class="btn btn-primary" type="submit">Kirim pengembalian</button>
+        <p class="form-result" id="kembali-result" role="status" aria-live="polite"></p>
       </form>
     </section>
     <section id="lapor" class="section">

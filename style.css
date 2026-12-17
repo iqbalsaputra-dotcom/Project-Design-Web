@@ -1790,3 +1790,63 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .pinjam-btn:not(:disabled):is(:hover, :focus-visible)::after {
   animation: pinjamSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* ---------- Tombol chat laboran ---------- */
+.wa-btn {
+  display: inline-flex; align-items: center; justify-content: center; align-self: flex-start;
+  min-height: 44px; margin-top: .5rem; padding: .4rem 1rem;
+  border: 1px solid var(--ok); border-radius: 7px; background: var(--ok); color: #fff;
+  font: 500 .92rem var(--font-body); text-decoration: none; cursor: pointer;
+}
+a.wa-btn:hover { background: #175f3b; }
+.wa-btn:disabled { background: transparent; border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+
+/* Tujuh tautan menu tetap muat di layar menengah */
+@media (min-width: 821px) and (max-width: 1040px) {
+  .nav { gap: .8rem; font-size: .9rem; }
+  .brand { font-size: 1rem; }
+}
+
+/* ===== Palet sinematik: abu-abu, teal, amber, merah ===== */
+:root {
+  --gray: #777a7a; --teal: #1f4e56; --amber: #c8893a; --red: #9e3b32;
+  --accent: #2c6670; --paper: #edecea; --line: #d3d1cd; --muted: #555857;
+}
+#layanan { position: relative; border-top: 0; }
+#layanan::before {
+  content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: 3px; translate: -50% 0;
+  background: var(--amber);
+}
+.section { box-shadow: 0 0 0 100vmax var(--bg, var(--paper)); background: var(--bg, var(--paper)); clip-path: inset(0 -100vmax); }
+#kategori, #laboran, #kembali { --bg: #e4e3e0; }
+.section h2::after { content: ""; display: block; width: 2.5rem; height: 3px; margin-top: .7rem; background: var(--amber); }
+.services article { padding: 1.4rem; border-radius: 10px; background: var(--surface); border-top: 3px solid var(--teal); }
+.categories li > .category { box-shadow: inset 0 3px 0 var(--gray); }
+.schedule thead th { background: var(--teal); }
+#lapor h2::after { background: var(--red); }
+.site-footer { border-top: 3px solid var(--amber); }
+
+/* ---------- Latar gambar kategori ---------- */
+body { overflow-x: clip; }
+#kategori { position: relative; isolation: isolate; }
+.cat-bg {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; translate: -50% 0;
+  z-index: -1; overflow: hidden; pointer-events: none;
+}
+.cat-bg img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transform: scale(1.18);
+  transition: opacity 1.2s ease, transform 0s linear 1.2s;
+}
+.cat-bg img.is-active {
+  opacity: 1; transform: scale(1);
+  transition: opacity 1.2s ease, transform 8s cubic-bezier(.25, .46, .45, .94);
+}
+.cat-bg::after {
+  content: ""; position: absolute; inset: 0; background: rgba(10, 18, 22, .55);
+  opacity: 0; transition: opacity 1.2s ease;
+}
+#kategori.has-bg .cat-bg::after { opacity: 1; }
+#kategori h2 { transition: color .8s ease; }
+#kategori.has-bg h2 { color: #fff; }
+#kategori.has-bg .categories li:not(:hover) > .category:not(:focus-visible) { background: rgba(255, 255, 255, .9); }
