@@ -1696,54 +1696,45 @@ p {
   }
 }
 
-/* ---- Animasi Marquee Halus Saat Kursor Diarahkan ke Tombol Pinjam ---- */
-/* ---- Animasi Satu Kali Slide (Single-Pass) Saat Hover ---- */
-@keyframes pinjamSlideOut {
-  0% {
-    transform: translateX(0%);
-    opacity: 1;
-  }
+/* ===== Penyesuaian Android & Windows ===== */
+html { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.hero { touch-action: pan-y pinch-zoom; }
+@supports (height: 1svh) { .hero { min-height: min(88svh, 46rem); } }
+.tools { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.staff { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.categories { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.form label, .form input, .form select, .form textarea { min-width: 0; }
+.tool h3, .person h3 { overflow-wrap: anywhere; }
 
-  100% {
-    transform: translateX(135%);
-    opacity: 0;
-  }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+@media (max-width: 820px) {
+  .nav { max-height: calc(100dvh - 4rem); overflow-y: auto; }
 }
 
-@keyframes pinjamSlideIn {
-  0% {
-    transform: translateX(-135%);
-    opacity: 0;
-  }
-
-  100% {
-    transform: translateX(0%);
-    opacity: 1;
-  }
+@media (max-width: 520px) {
+  .search, .cat-select, .filters { flex: 1 1 100%; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; border-radius: 14px; }
+  .chip, .chip-pill, .chip-hover-pill { border-radius: 10px; }
+  .actions .btn, .form .btn { width: 100%; text-align: center; justify-self: stretch; }
 }
 
-.pinjam-btn span {
-  display: inline-block;
-  will-change: transform, opacity;
+/* Target sentuh minimal 44px */
+@media (pointer: coarse) {
+  .chip, .pinjam-btn, .nav-toggle, .slide-pause, .search input, .cat-select select { min-height: 44px; }
+  .slide-dot { height: 2.75rem; }
 }
 
-.pinjam-btn:not(:disabled)::after {
-  content: attr(data-label);
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  transform: translateX(-135%);
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-/* Bergerak satu kali lalu berhenti rapi di tengah (forwards) */
-.pinjam-btn:not(:disabled):is(:hover, :focus-visible) span {
-  animation: pinjamSlideOut 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.pinjam-btn:not(:disabled):is(:hover, :focus-visible)::after {
-  animation: pinjamSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Layar sentuh: efek hover tidak boleh "menempel" setelah diketuk */
+@media (hover: none) {
+  .categories li:hover > .category { background: var(--surface); color: inherit; border-color: var(--line); translate: none; }
+  .categories li:hover > .category .category-desc { color: var(--muted); transform: none; }
+  .categories li:hover > .category .category-count { color: var(--primary-soft); transform: none; }
+  .categories li:hover > .category .category-name { transform: none; }
+  .categories li:hover > .category .category-name::after,
+  .categories li:hover > .category .category-count::after,
+  .categories li:hover > .category::after { opacity: 0; }
+  .categories li > .category:active { border-color: var(--accent); scale: .98; }
+  .tools .tool:hover, .staff .person:hover, .services article:hover, .board:hover, .btn:hover { translate: none; scale: none; }
 }

@@ -185,6 +185,11 @@ function updateStatus() {
 }
 
 /* ---------- Formulir ---------- */
+// Tanggal lokal perangkat (toISOString memakai UTC, di WIB bisa mundur sehari)
+const hariIni = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
 function fillSelect() {
   const select = $("#alat-select");
   TOOLS.filter((t) => t.status === "tersedia").forEach((t) => {
@@ -198,7 +203,7 @@ function fillSelect() {
 const form = $("#form");
 const result = $("#form-result");
 const dateInput = form.elements.tanggal;
-dateInput.min = new Date().toISOString().split("T")[0];
+dateInput.min = hariIni();
 
 const RULES = {
   nama: (v) => (v.trim().length < 3 ? "Isi nama lengkap, minimal 3 huruf." : ""),
@@ -206,6 +211,7 @@ const RULES = {
   alat: (v) => (!v ? "Pilih alat yang ingin dipinjam." : ""),
   tanggal: (v) => {
     if (!v) return "Pilih tanggal pengambilan.";
+    if (v < hariIni()) return "Tanggal sudah lewat. Pilih hari ini atau sesudahnya.";
     const d = new Date(v + "T00:00:00");
     if (SCHEDULE[todayIndex(d)].buka === null) return "Laboratorium tutup pada hari Minggu. Pilih hari lain.";
     return "";
@@ -221,7 +227,12 @@ function validateField(name) {
 }
 
 Object.keys(RULES).forEach((name) => {
-  form.elements[name].addEventListener("blur", () => validateField(name));
+  const field = form.elements[name];
+  field.addEventListener("blur", () => validateField(name));
+  // Pesan error hilang begitu isian diperbaiki
+  const cek = () => { if (field.getAttribute("aria-invalid") === "true") validateField(name); };
+  field.addEventListener("input", cek);
+  field.addEventListener("change", cek);
 });
 
 form.addEventListener("submit", (e) => {
@@ -246,11 +257,14 @@ toggle.addEventListener("click", () => {
   const open = nav.classList.toggle("is-open");
   toggle.setAttribute("aria-expanded", String(open));
 });
-nav.addEventListener("click", (e) => {
-  if (e.target.tagName === "A") {
-    nav.classList.remove("is-open");
-    toggle.setAttribute("aria-expanded", "false");
-  }
+const tutupMenu = () => {
+  nav.classList.remove("is-open");
+  toggle.setAttribute("aria-expanded", "false");
+};
+nav.addEventListener("click", (e) => { if (e.target.closest("a")) tutupMenu(); });
+document.addEventListener("click", (e) => { if (!e.target.closest(".site-header")) tutupMenu(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && nav.classList.contains("is-open")) { tutupMenu(); toggle.focus(); }
 });
 
 /* ---------- 2 & 4. Kategori & Sinkronisasi Pemilihan ---------- */
@@ -286,8 +300,8 @@ function renderCategories() {
   };
 
   catBox.querySelectorAll("li").forEach((li) => {
-    li.addEventListener("pointerenter", () => moveCatGlider(li));
-    li.addEventListener("focusin", () => moveCatGlider(li));
+    li.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") moveCatGlider(li); });
+    li.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) moveCatGlider(li); });
   });
 
   catBox.addEventListener("pointerleave", () => {
@@ -302,32 +316,9 @@ function renderCategories() {
   });
 }
 
-/* Fungsi helper untuk scroll mulus dengan durasi & kurva akselerasi */
-function smoothScrollTo(targetEl, duration = 900) {
-  const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  const startY = window.scrollY;
-  const targetY = targetEl.getBoundingClientRect().top + startY - offset;
-  const distance = targetY - startY;
-  let startTime = null;
-
-  function step(currentTime) {
-    if (!startTime) startTime = currentTime;
-    const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-
-    // Kurva easeInOutCubic: pelan di awal, cepat di tengah, mengerem halus saat sampai
-    const ease = progress < 0.5
-      ? 4 * progress * progress * progress
-      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-
-    window.scrollTo(0, startY + distance * ease);
-
-    if (progress < 1) {
-      requestAnimationFrame(step);
-    }
-  }
-
-  requestAnimationFrame(step);
+/* Scroll bawaan browser: lancar di Android dan Windows, bisa dihentikan pengguna */
+function smoothScrollTo(targetEl) {
+  targetEl.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
 }
 
 $("#categories").addEventListener("click", (e) => {
@@ -337,7 +328,7 @@ $("#categories").addEventListener("click", (e) => {
   catFilter.value = activeCategory;
   renderTools();
   flyToFilter(btn);
-  smoothScrollTo($("#alat"), 900);
+  smoothScrollTo($("#alat"));
 });
 
 function flyToFilter(card) {
@@ -387,7 +378,7 @@ function renderStaff() {
 /* ---------- Form laporan kerusakan ---------- */
 const formRusak = $("#form-rusak");
 const rusakResult = $("#rusak-result");
-formRusak.elements.tanggal.max = new Date().toISOString().split("T")[0];
+formRusak.elements.tanggal.max = hariIni();
 
 function fillDamageSelect() {
   const select = $("#rusak-alat");
@@ -403,7 +394,7 @@ const RULES_RUSAK = {
   nama: (v) => (v.trim().length < 3 ? "Isi nama pelapor, minimal 3 huruf." : ""),
   alat: (v) => (!v ? "Pilih alat yang rusak." : ""),
   tingkat: (v) => (!v ? "Pilih tingkat kerusakan." : ""),
-  tanggal: (v) => (!v ? "Pilih tanggal alat ditemukan rusak." : ""),
+  tanggal: (v) => (!v ? "Pilih tanggal alat ditemukan rusak." : v > hariIni() ? "Tanggal tidak boleh di masa depan." : ""),
   deskripsi: (v) => (v.trim().length < 10 ? "Jelaskan kerusakan minimal 10 karakter." : "")
 };
 
@@ -416,7 +407,12 @@ function validateRusak(name) {
 }
 
 Object.keys(RULES_RUSAK).forEach((name) => {
-  formRusak.elements[name].addEventListener("blur", () => validateRusak(name));
+  const field = formRusak.elements[name];
+  field.addEventListener("blur", () => validateRusak(name));
+  // Pesan error hilang begitu isian diperbaiki
+  const cek = () => { if (field.getAttribute("aria-invalid") === "true") validateRusak(name); };
+  field.addEventListener("input", cek);
+  field.addEventListener("change", cek);
 });
 
 formRusak.addEventListener("submit", (e) => {
@@ -442,7 +438,7 @@ const dotBox = $("#slide-dots");
 const pauseBtn = $("#slide-pause");
 let slideIndex = 0;
 let slideTimer = null;
-let paused = false; // Otomatis berjalan saat halaman dibuka
+let paused = calm; // Tidak otomatis bila pengguna mengurangi animasi
 
 hero.style.setProperty("--slide-delay", `${SLIDE_DELAY}ms`);
 
@@ -500,7 +496,7 @@ function showSlide(i, dir = 1) {
 function playSlides() {
   clearInterval(slideTimer);
   hero.classList.toggle("is-paused", paused);
-  if (!paused) {
+  if (!paused && !document.hidden) {
     slideTimer = setInterval(() => showSlide(slideIndex + 1, 1), SLIDE_DELAY);
   }
   pauseBtn.textContent = paused ? "Putar" : "Jeda";
@@ -510,6 +506,8 @@ pauseBtn.addEventListener("click", () => {
   paused = !paused;
   playSlides();
 });
+
+document.addEventListener("visibilitychange", playSlides);
 
 function stepSlide(n) {
   showSlide(slideIndex + n, n);
@@ -584,11 +582,11 @@ toolList.addEventListener("click", (e) => {
   result.textContent = "";
 
   // Meluncur pelan-pelan ke formulir peminjaman selama 1,1 detik (1100ms)
-  smoothScrollTo($("#pinjam"), 1100);
+  smoothScrollTo($("#pinjam"));
 
   // Fokuskan kursor dan nyalakan sorotan kolom setelah scroll hampir selesai
   setTimeout(() => {
-    form.elements.nama.focus({ preventScroll: true });
+    if (matchMedia("(pointer: fine)").matches) form.elements.nama.focus({ preventScroll: true });
     select.classList.remove("flash");
     void select.offsetWidth;
     select.classList.add("flash");
